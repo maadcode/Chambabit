@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "validate:scenarios": "tsx scripts/validate-scenarios.ts"
+    "validate:scenarios": "tsx scripts/validate-scenarios.ts",
+    "test:e2e": "node tests/e2e/playtest.mjs"
   },
   "dependencies": {
     "html-to-image": "^1.11.13",

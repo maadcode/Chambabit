@@ -22,7 +22,7 @@ export function BlockTransitionBanner() {
   return (
     <div
       data-testid="block-transition-banner"
-      className="pointer-events-none fixed inset-x-0 top-24 z-20 flex justify-center px-3 sm:top-20"
+      className="pointer-events-none flex w-full justify-center px-1"
     >
       <div className="pointer-events-auto flex max-w-lg items-start gap-3 rounded-2xl border border-cyan-400/50 bg-slate-900/95 px-4 py-3 shadow-2xl shadow-cyan-950/60 backdrop-blur-md">
         <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" />

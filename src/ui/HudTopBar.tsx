@@ -47,7 +47,7 @@ export function HudTopBar() {
   return (
     <header
       data-testid="hud-top-bar"
-      className="pointer-events-none fixed inset-x-0 top-0 z-30 p-2 sm:p-3"
+      className="pointer-events-none w-full"
     >
       <div className="pointer-events-auto mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 shadow-xl backdrop-blur-md">
         {/* Identity & Block */}

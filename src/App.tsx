@@ -17,8 +17,10 @@ export function App() {
   return (
     <main className="relative h-screen w-screen overflow-hidden bg-slate-950 select-none">
       <PhaserGame />
-      <HudTopBar />
-      <BlockTransitionBanner />
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center gap-2 p-2 sm:p-3">
+        <HudTopBar />
+        <BlockTransitionBanner />
+      </div>
       <ActiveTicketsPanel />
       <OnboardingModal />
       <IncidentModal />
