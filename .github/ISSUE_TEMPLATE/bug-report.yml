@@ -1,0 +1,38 @@
+name: "Reportar un bug"
+description: "Informa un problema visual, de audio, de navegación o en un escenario de ChambaBit."
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por ayudarnos a mejorar ChambaBit! Cuéntanos qué pasó y cómo reproducirlo.
+  - type: textarea
+    id: description
+    attributes:
+      label: "¿Qué ocurrió?"
+      description: "Describe el fallo que observaste (ej. pantalla bloqueada, audio, error al descargar Tarjeta RPG)."
+      placeholder: "Al abrir el incidente de Datos en móvil..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Pasos para reproducirlo"
+      placeholder: |
+        1. Empecé el turno
+        2. Caminé hacia...
+        3. Hice clic en...
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: "Dispositivo / Navegador"
+      options:
+        - "Desktop (Chrome / Edge)"
+        - "Desktop (Firefox / Safari)"
+        - "Móvil Android"
+        - "Móvil iOS"
+    validations:
+      required: true

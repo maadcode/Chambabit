@@ -1,0 +1,106 @@
+name: "Nuevo Escenario (Dona 1 día real de tu carrera)"
+description: "Comparte una anécdota tech real y anónima para orientar a estudiantes de 1er ciclo (sin código ni PR necesario)."
+title: "[Escenario]: "
+labels: ["scenario:triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ### ¡Gracias por donar 1 día real de tu experiencia!
+        No necesitas saber programar ni abrir Pull Requests. Completa este formulario con lenguaje claro y cotidiano para alguien que recién empieza Ingeniería de Sistemas / TI.
+        **Regla clave:** Nunca incluyas nombres reales de empresas, clientes ni personas.
+
+  - type: dropdown
+    id: specialty
+    attributes:
+      label: "Especialidad principal"
+      description: "¿A cuál de los 7 pilares de ChambaBit pertenece este incidente?"
+      options:
+        - "gestion — Gestión de Proyectos / Producto (Carlos)"
+        - "datos — Ciencia e Ingeniería de Datos (Carlos)"
+        - "ux — Diseño UX / Producto (Sofía)"
+        - "dev — Desarrollo de Software (Mateo)"
+        - "infra — Infraestructura / Cloud (Mateo)"
+        - "qa — Testing / QA (Valeria)"
+        - "ciber — Ciberseguridad (Valeria)"
+    validations:
+      required: true
+
+  - type: input
+    id: title
+    attributes:
+      label: "Título corto del incidente"
+      description: "Máximo ~60 caracteres, tono cercano."
+      placeholder: "Ej. El cliente pide un cambio 'rapidito' el viernes a las 5pm"
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: "Contexto cotidiano (comprensible para 1er ciclo)"
+      description: "Explica la crisis sin jerga opaca ni nombres reales. ¿Qué está pasando en la startup hoy?"
+      placeholder: "Faltan 2 horas para la demo y el cliente quiere agregar un reporte nuevo completo..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: aura_proposal
+    attributes:
+      label: "Propuesta de AURA (Copiloto IA)"
+      description: "¿Qué atajo tentador propone AURA? Indica si debería ser una TRAMPA real (isTrap: true) o una AYUDA legítima (isTrap: false), y cuál es la consecuencia oculta si es trampa."
+      placeholder: |
+        - Pitch de AURA: "¡Aceptémoslo! Puedo generar el código en 2 minutos..."
+        - ¿Es trampa? (Sí / No): Sí
+        - Consecuencia oculta si es trampa: El código generado ignora validaciones y rompe el módulo principal.
+    validations:
+      required: true
+
+  - type: textarea
+    id: choices
+    attributes:
+      label: "Las 3 opciones para el Trainee"
+      description: "Describe qué pasa si el estudiante: 1) Confía ciegamente en AURA, 2) Audita/adapta la IA con criterio, o 3) Lo resuelve de forma manual/humana."
+      placeholder: |
+        1. Confiar ciegamente en AURA (ia_blind_trust): ...
+        2. Auditar/verificar con AURA (ia_critical_audit): ...
+        3. Resolver manualmente con el equipo (manual): ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: learning_note
+    attributes:
+      label: "¿Qué aprende el estudiante sin darse cuenta? (Learning Note)"
+      description: "Explica en 2-3 líneas el concepto real de la industria detrás de esta situación."
+      placeholder: "En proyectos reales esto se llama 'Scope Creep' (desviación del alcance)..."
+    validations:
+      required: true
+
+  - type: input
+    id: author_name
+    attributes:
+      label: "Tu nombre o alias para créditos en el juego (opcional)"
+      description: "Déjalo vacío si prefieres contribuir como 'Comunidad ChambaBit (Anónimo)'."
+      placeholder: "Ej. Lucía M. / Senior Backend"
+    validations:
+      required: false
+
+  - type: input
+    id: author_linkedin
+    attributes:
+      label: "Tu URL de LinkedIn (opcional)"
+      description: "Solo si deseas aparecer enlazado en los créditos del Reporte Vocacional. Déjalo vacío para anonimato."
+      placeholder: "https://www.linkedin.com/in/tu-perfil"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: legal_acknowledgement
+    attributes:
+      label: "Licencia y Privacidad (Obligatorio)"
+      options:
+        - label: "Confirmo que este escenario es ficticio/anonimizado y NO incluye datos reales de empresas, clientes ni personas identificables."
+          required: true
+        - label: "Acepto expresamente publicar este contenido educativo bajo la licencia Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) para uso libre y gratuito."
+          required: true
