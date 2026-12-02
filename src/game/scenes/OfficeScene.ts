@@ -37,6 +37,8 @@ interface ActiveParticle {
   maxLife: number;
 }
 
+const STATION_LIST = Object.values(STATION_PLACEMENTS);
+
 export class OfficeScene extends Phaser.Scene {
   private player!: Phaser.Physics.Arcade.Sprite;
   private playerTag!: Phaser.GameObjects.Text;
@@ -53,6 +55,7 @@ export class OfficeScene extends Phaser.Scene {
 
   private readonly stationNodes = new Map<StationId, StationRuntimeNodes>();
   private auraNpcSprite: Phaser.GameObjects.Sprite | null = null;
+  private auraGlow: Phaser.GameObjects.Image | null = null;
   private promptPill!: Phaser.GameObjects.Container;
   private promptText!: Phaser.GameObjects.Text;
 
@@ -62,6 +65,7 @@ export class OfficeScene extends Phaser.Scene {
   private pizzaBoxSprites: Phaser.GameObjects.Sprite[] = [];
   private zzzBubbles: Phaser.GameObjects.Sprite[] = [];
   private lampHalos: Phaser.GameObjects.Image[] = [];
+  private serverSparkSprites: Phaser.GameObjects.Sprite[] = [];
 
   private fxPool!: Phaser.GameObjects.Group;
   private readonly activeParticles: ActiveParticle[] = [];
@@ -143,18 +147,30 @@ export class OfficeScene extends Phaser.Scene {
     const state = useGameStore.getState();
 
     this.updateFxParticles(dt);
+    const isStrained =
+      state.isAusterityMode ||
+      state.isOvertimeMode ||
+      state.dominoFlags.length > 0 ||
+      state.currentBlock === 3;
     this.serverSparkTimer += dt;
-    if (this.serverSparkTimer >= 1.6) {
+    if (this.serverSparkTimer >= (isStrained ? 0.95 : 1.85)) {
       this.serverSparkTimer = 0;
       const rack = SERVER_RACK_TILES[Math.floor(Math.random() * SERVER_RACK_TILES.length)];
-      this.spawnFxBurst(rack.col * TILE_SIZE + 16, rack.row * TILE_SIZE + 12, 1);
+      this.spawnFxBurst(rack.col * TILE_SIZE + 16, rack.row * TILE_SIZE + 12, isStrained ? 2 : 1);
     }
 
     if (this.lampHalos.length > 0 && state.isOvertimeMode) {
-      const pulse = 0.36 + 0.08 * Math.sin(this.time.now * 0.004);
+      const pulse = 0.38 + 0.08 * Math.sin(this.time.now * 0.004);
       for (const halo of this.lampHalos) {
         halo.setAlpha(pulse);
       }
+    }
+
+    if (this.auraGlow) {
+      const auraPulse = isStrained
+        ? 0.34 + 0.1 * Math.sin(this.time.now * 0.006)
+        : 0.2 + 0.05 * Math.sin(this.time.now * 0.003);
+      this.auraGlow.setAlpha(auraPulse);
     }
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -250,6 +266,7 @@ export class OfficeScene extends Phaser.Scene {
       this.playIdleAnimation();
     }
 
+    this.player.setDepth(10 + this.player.y * 0.01);
     this.updatePlayerTagPosition();
     this.updateNearestStationPrompt();
   }
@@ -279,6 +296,7 @@ export class OfficeScene extends Phaser.Scene {
     const clampedX = Phaser.Math.Clamp(x, 32, WORLD_WIDTH - 32);
     const clampedY = Phaser.Math.Clamp(y, 32, WORLD_HEIGHT - 32);
     this.player.setPosition(clampedX, clampedY);
+    this.player.setDepth(10 + clampedY * 0.01);
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     body.setVelocity(0, 0);
     body.reset(clampedX, clampedY);
@@ -332,26 +350,49 @@ export class OfficeScene extends Phaser.Scene {
 
     this.colliders = this.physics.add.staticGroup();
 
-    // Merge contiguous horizontal solid tiles on each row to keep physics clean & jitter-free
+    // Greedy 2D rectangle merging so walls and vertical partitions have zero internal seams
+    const visited: boolean[][] = Array.from({ length: MAP_ROWS }, () =>
+      Array<boolean>(MAP_COLS).fill(false),
+    );
+
     for (let r = 0; r < MAP_ROWS; r++) {
-      let runStart = -1;
-      for (let c = 0; c <= MAP_COLS; c++) {
-        const tile = c < MAP_COLS ? OBJECT_GRID[r][c] : -1;
-        const isSolid = SOLID_TILE_SET.has(tile);
-
-        if (isSolid && runStart === -1) {
-          runStart = c;
-        } else if (!isSolid && runStart !== -1) {
-          const runCols = c - runStart;
-          const width = runCols * TILE_SIZE;
-          const height = TILE_SIZE;
-          const cx = runStart * TILE_SIZE + width / 2;
-          const cy = r * TILE_SIZE + height / 2;
-
-          const block = this.add.rectangle(cx, cy, width, height, 0x000000, 0);
-          this.colliders.add(block);
-          runStart = -1;
+      for (let c = 0; c < MAP_COLS; c++) {
+        if (visited[r][c] || !SOLID_TILE_SET.has(OBJECT_GRID[r][c])) {
+          continue;
         }
+
+        let runCols = 1;
+        while (
+          c + runCols < MAP_COLS &&
+          !visited[r][c + runCols] &&
+          SOLID_TILE_SET.has(OBJECT_GRID[r][c + runCols])
+        ) {
+          runCols++;
+        }
+
+        let runRows = 1;
+        outer: while (r + runRows < MAP_ROWS) {
+          for (let cc = c; cc < c + runCols; cc++) {
+            if (visited[r + runRows][cc] || !SOLID_TILE_SET.has(OBJECT_GRID[r + runRows][cc])) {
+              break outer;
+            }
+          }
+          runRows++;
+        }
+
+        for (let rr = r; rr < r + runRows; rr++) {
+          for (let cc = c; cc < c + runCols; cc++) {
+            visited[rr][cc] = true;
+          }
+        }
+
+        const width = runCols * TILE_SIZE;
+        const height = runRows * TILE_SIZE;
+        const cx = c * TILE_SIZE + width / 2;
+        const cy = r * TILE_SIZE + height / 2;
+
+        const block = this.add.rectangle(cx, cy, width, height, 0x000000, 0);
+        this.colliders.add(block);
       }
     }
   }
@@ -373,12 +414,28 @@ export class OfficeScene extends Phaser.Scene {
   }
 
   private buildServerRackOverlays(): void {
-    for (const rack of SERVER_RACK_TILES) {
+    for (let i = 0; i < SERVER_RACK_TILES.length; i++) {
+      const rack = SERVER_RACK_TILES[i];
+      const rx = rack.col * TILE_SIZE + 16;
+      const ry = rack.row * TILE_SIZE + 16;
+
       const sprite = this.add
-        .sprite(rack.col * TILE_SIZE + 16, rack.row * TILE_SIZE + 16, 'tileset_office', 16)
+        .sprite(rx, ry, 'tileset_office', 16)
         .setDepth(5);
       if (this.anims.exists('server_rack_blink')) {
         sprite.play('server_rack_blink');
+      }
+
+      if (i % 2 === 0) {
+        const spark = this.add
+          .sprite(rx, ry - 8, 'props_states', 10)
+          .setDepth(20)
+          .setScale(0.85)
+          .setVisible(false);
+        if (this.anims.exists('fx_server_spark')) {
+          spark.play('fx_server_spark');
+        }
+        this.serverSparkSprites.push(spark);
       }
     }
   }
@@ -387,7 +444,7 @@ export class OfficeScene extends Phaser.Scene {
     this.player = this.physics.add
       .sprite(PLAYER_SPAWN.x, PLAYER_SPAWN.y, 'player_trainee', 0)
       .setOrigin(0.5, 0.85)
-      .setDepth(12)
+      .setDepth(10 + PLAYER_SPAWN.y * 0.01)
       .setCollideWorldBounds(true);
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
@@ -420,13 +477,20 @@ export class OfficeScene extends Phaser.Scene {
       const sprite = this.add
         .sprite(npc.x, npc.y, npc.id, 0)
         .setOrigin(0.5, 0.85)
-        .setDepth(11);
+        .setDepth(10 + npc.y * 0.01);
 
       if (this.anims.exists(npc.animKey)) {
         sprite.play(npc.animKey);
       }
       if (npc.id === 'npc_aura') {
         this.auraNpcSprite = sprite;
+        this.auraGlow = this.add
+          .image(npc.x, npc.y - 12, 'lamp_halo')
+          .setDepth(9)
+          .setTint(0x22d3ee)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setScale(1.15)
+          .setAlpha(0.22);
       }
 
       this.add
@@ -439,10 +503,10 @@ export class OfficeScene extends Phaser.Scene {
           padding: { left: 4, right: 4, top: 1, bottom: 1 },
         })
         .setOrigin(0.5)
-        .setDepth(13);
+        .setDepth(19);
     }
 
-    for (const station of Object.values(STATION_PLACEMENTS)) {
+    for (const station of STATION_LIST) {
       const ringColor = Phaser.Display.Color.HexStringToColor(station.accentHex).color;
       const ring = this.add
         .circle(station.standX, station.standY, 20, ringColor, 0.14)
@@ -508,15 +572,16 @@ export class OfficeScene extends Phaser.Scene {
         .image(lamp.col * TILE_SIZE + 16, lamp.row * TILE_SIZE + 12, 'lamp_halo')
         .setDepth(87)
         .setBlendMode(Phaser.BlendModes.ADD)
-        .setAlpha(0.4)
-        .setVisible(false);
+        .setAlpha(0.14)
+        .setVisible(true);
       this.lampHalos.push(halo);
     }
 
     for (const spot of TABLE_PROP_SPOTS) {
+      const propDepth = 10 + spot.y * 0.01;
       const coffee = this.add
         .sprite(spot.x - 8, spot.y - 6, 'props_states', 4)
-        .setDepth(14)
+        .setDepth(propDepth)
         .setScale(0.75)
         .setVisible(false);
       if (this.anims.exists('prop_cold_coffee')) {
@@ -526,7 +591,7 @@ export class OfficeScene extends Phaser.Scene {
 
       const pizza = this.add
         .sprite(spot.x + 8, spot.y - 4, 'props_states', 6)
-        .setDepth(14)
+        .setDepth(propDepth)
         .setScale(0.85)
         .setVisible(false);
       if (this.anims.exists('prop_pizza_box')) {
@@ -681,6 +746,12 @@ export class OfficeScene extends Phaser.Scene {
     this.austerityOverlay.setVisible(state.isAusterityMode);
     this.overtimeOverlay.setVisible(state.isOvertimeMode);
 
+    const isStrained =
+      state.isAusterityMode ||
+      state.isOvertimeMode ||
+      state.dominoFlags.length > 0 ||
+      state.currentBlock === 3;
+
     for (const coffee of this.coldCoffeeSprites) {
       coffee.setVisible(state.isAusterityMode);
     }
@@ -691,7 +762,16 @@ export class OfficeScene extends Phaser.Scene {
       zzz.setVisible(state.isOvertimeMode);
     }
     for (const halo of this.lampHalos) {
-      halo.setVisible(state.isOvertimeMode);
+      if (state.isOvertimeMode) {
+        halo.setVisible(true).setAlpha(0.38);
+      } else if (state.isAusterityMode) {
+        halo.setVisible(false);
+      } else {
+        halo.setVisible(true).setAlpha(0.14);
+      }
+    }
+    for (const spark of this.serverSparkSprites) {
+      spark.setVisible(isStrained);
     }
 
     if (this.auraNpcSprite) {
@@ -704,9 +784,12 @@ export class OfficeScene extends Phaser.Scene {
       ) {
         this.auraNpcSprite.play(targetAnim);
       }
+      if (this.auraGlow) {
+        this.auraGlow.setTint(auraAlert ? 0xf59e0b : 0x22d3ee);
+      }
     }
 
-    for (const station of Object.values(STATION_PLACEMENTS)) {
+    for (const station of STATION_LIST) {
       const nodes = this.stationNodes.get(station.id);
       if (!nodes) continue;
 
@@ -755,7 +838,7 @@ export class OfficeScene extends Phaser.Scene {
     let bestDist = Infinity;
     let bestLabel = '';
 
-    for (const station of Object.values(STATION_PLACEMENTS)) {
+    for (const station of STATION_LIST) {
       const active = state.getActiveScenarioForStation(station.id);
       if (!active) continue;
 

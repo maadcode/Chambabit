@@ -202,8 +202,14 @@ export class BootScene extends Phaser.Scene {
             ctx.fillStyle = '#23495c';
             ctx.fillRect(ox + 2, oy + 2, fw - 4, fh - 4);
             break;
-          case 4: // Muro sólido
-          case 8:
+          case 4: // Muro frontal con zócalo
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(ox, oy, fw, fh);
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(ox, oy, fw, 6);
+            ctx.fillRect(ox, oy + fh - 6, fw, 6);
+            break;
+          case 5: // Muro lateral/divisor gris
             ctx.fillStyle = '#334155';
             ctx.fillRect(ox, oy, fw, fh);
             ctx.fillStyle = '#475569';
@@ -211,7 +217,7 @@ export class BootScene extends Phaser.Scene {
             ctx.fillStyle = '#1e293b';
             ctx.fillRect(ox, oy + fh - 4, fw, 4);
             break;
-          case 5: // Ventanal
+          case 6: // Muro con ventanal luminoso
             ctx.fillStyle = '#334155';
             ctx.fillRect(ox, oy, fw, fh);
             ctx.fillStyle = '#38bdf8';
@@ -219,17 +225,18 @@ export class BootScene extends Phaser.Scene {
             ctx.fillStyle = '#bae6fd';
             ctx.fillRect(ox + 6, oy + 9, 8, 4);
             break;
-          case 6: // Umbral puerta
-            ctx.fillStyle = '#475569';
-            ctx.fillRect(ox, oy, fw, fh);
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(ox + 2, oy + 8, fw - 4, 16);
-            break;
-          case 7: // Panel cristal divisor
+          case 7: // Mampara de cristal divisor
             ctx.fillStyle = '#1e293b';
             ctx.fillRect(ox, oy + 12, fw, 8);
             ctx.fillStyle = 'rgba(103, 232, 249, 0.55)';
             ctx.fillRect(ox + 1, oy + 4, fw - 2, 20);
+            break;
+          case 8: // Marco/umbral de puerta (transitable)
+            ctx.fillStyle = '#8b5e3c';
+            ctx.fillRect(ox + 4, oy, fw - 8, fh);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(ox, oy, 4, fh);
+            ctx.fillRect(ox + fw - 4, oy, 4, fh);
             break;
           case 9:
           case 10:
@@ -312,6 +319,41 @@ export class BootScene extends Phaser.Scene {
             ctx.fillRect(ox + 10, oy + 4, 12, 10);
             ctx.fillStyle = '#fef08a';
             ctx.fillRect(ox + 12, oy + 6, 8, 6);
+            break;
+          case 26: // Tapete oscuro
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(ox + 3, oy + 4, fw - 6, fh - 8);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.strokeRect(ox + 4, oy + 5, fw - 8, fh - 10);
+            break;
+          case 27: // Flecha suelo
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(ox + 13, oy + 10, 6, 14);
+            ctx.fillRect(ox + 10, oy + 8, 12, 5);
+            break;
+          case 28: // Franja precaución
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(ox, oy + 2, fw, 4);
+            ctx.fillRect(ox, oy + fh - 6, fw, 4);
+            break;
+          case 29: // Canaleta cables
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(ox + 12, oy, 8, fh);
+            ctx.fillStyle = '#06b6d4';
+            ctx.fillRect(ox + 15, oy, 2, fh);
+            break;
+          case 30: // Dispensador de agua
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(ox + 8, oy + 12, 16, 16);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(ox + 10, oy + 4, 12, 9);
+            break;
+          case 31: // Archivador metálico
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(ox + 5, oy + 6, 22, 22);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(ox + 7, oy + 8, 18, 8);
+            ctx.fillRect(ox + 7, oy + 18, 18, 8);
             break;
           default:
             ctx.fillStyle = '#334155';

@@ -7,31 +7,39 @@ export const WORLD_WIDTH = MAP_COLS * TILE_SIZE; // 1280
 export const WORLD_HEIGHT = MAP_ROWS * TILE_SIZE; // 768
 
 /**
- * Tile indices strictly aligned with asset-manifest.json (`tileset_office` 8x4):
+ * Tile indices strictly aligned with `public/assets/tilesets/tileset_office.png` (8x4):
  * Floors:
  *   0 = madera cálida (recepción / gestión / datos / ux)
  *   1 = alfombra tech (dev / qa / ciber)
  *   2 = piso técnico servidores (infra)
  *   3 = sala de juntas central (AURA)
  * Architecture:
- *   4 = muro sólido
- *   5 = muro con ventanal
- *   6 = umbral de puerta (transitable)
- *   7 = panel de cristal divisor (sólido)
- *   8 = muro zócalo / columna
+ *   4 = muro frontal con zócalo (sólido)
+ *   5 = muro lateral/divisor gris (sólido)
+ *   6 = muro con ventanal luminoso (sólido)
+ *   7 = mampara de cristal divisor (sólido)
+ *   8 = marco/umbral de puerta (TRANSITABLE, no sólido)
  * Furniture (9..23):
- *   9..14 = escritorios y estaciones con monitores
+ *   9..14 = escritorios y estaciones con monitores (sólidos)
  *   15 = silla de oficina (transitable para evitar atascos)
- *   16..17 = racks de servidores con LEDs
- *   18 = pizarra Scrum / Kanban
- *   19 = cafetera / barra
- *   20 = planta decorativa
- *   21 = mesa de juntas central
- *   22 = sillón / lounge
- *   23 = lámpara de escritorio (proyecta halo cálido en Overtime Pizza)
+ *   16..17 = racks de servidores con LEDs (sólidos)
+ *   18 = pizarra Scrum / Kanban (sólido)
+ *   19 = cafetera / barra (sólido)
+ *   20 = planta decorativa (sólido)
+ *   21 = mesa de juntas central (sólido)
+ *   22 = sillón / lounge (sólido)
+ *   23 = lámpara de escritorio (sólido, proyecta halo cálido en Overtime Pizza)
+ * Details (24..31):
+ *   24..25 = remates de muro (transitables)
+ *   26 = tapete oscuro (transitable)
+ *   27 = flecha de suelo (transitable)
+ *   28 = franja de precaución (transitable)
+ *   29 = canaleta de cables (transitable)
+ *   30 = dispensador de agua (sólido)
+ *   31 = archivador metálico (sólido)
  */
 export const SOLID_TILE_SET = new Set<number>([
-  4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23,
+  4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 30, 31,
 ]);
 
 export interface StationPlacement {
@@ -316,8 +324,8 @@ function buildObjectGrid(): number[][] {
   // Perimeter walls & northern glass windows
   for (let c = 0; c < MAP_COLS; c++) {
     const isWindow = c % 4 === 2 || c % 4 === 3;
-    setTile(c, 0, isWindow ? 5 : 4);
-    setTile(c, MAP_ROWS - 1, 8);
+    setTile(c, 0, isWindow ? 6 : 4);
+    setTile(c, MAP_ROWS - 1, 5);
   }
   for (let r = 1; r < MAP_ROWS - 1; r++) {
     setTile(0, r, 4);
@@ -330,8 +338,8 @@ function buildObjectGrid(): number[][] {
       setTile(c, 8, 7);
       setTile(c, 15, 7);
     } else {
-      setTile(c, 8, 6); // Threshold
-      setTile(c, 15, 6);
+      setTile(c, 8, 8); // Umbral de puerta transitable
+      setTile(c, 15, 8);
     }
   }
   for (let r = 9; r <= 14; r++) {
@@ -339,8 +347,8 @@ function buildObjectGrid(): number[][] {
       setTile(15, r, 7);
       setTile(24, r, 7);
     } else {
-      setTile(15, r, 6);
-      setTile(24, r, 6);
+      setTile(15, r, 8);
+      setTile(24, r, 8);
     }
   }
 
@@ -350,21 +358,21 @@ function buildObjectGrid(): number[][] {
     if (c < 31 || c > 33) {
       setTile(c, 17, 7);
     } else {
-      setTile(c, 17, 6);
+      setTile(c, 17, 8);
     }
   }
   for (let r = 12; r <= 16; r++) {
     if (r < 14 || r > 15) {
       setTile(27, r, 7);
     } else {
-      setTile(27, r, 6);
+      setTile(27, r, 8);
     }
   }
 
   // Interior wing divider between Gestión/Datos (north) and UX (south-west)
   for (let c = 1; c <= 12; c++) {
     if (c < 5 || c > 8) {
-      setTile(c, 11, 8);
+      setTile(c, 11, 5);
     }
   }
 
@@ -375,6 +383,7 @@ function buildObjectGrid(): number[][] {
   setTile(8, 4, 23); // Lámpara
   setTile(6, 4, 15); // Silla
   setTile(2, 2, 20); // Planta
+  setTile(3, 2, 31); // Archivador metálico
 
   // 2. Zona Analytics — Datos (station_datos @ 512,160 -> col 16, row 5)
   setTile(14, 3, 18); // Tablero métricas
@@ -383,6 +392,7 @@ function buildObjectGrid(): number[][] {
   setTile(17, 3, 23); // Lámpara
   setTile(15, 4, 15);
   setTile(21, 2, 20); // Planta
+  setTile(22, 2, 31); // Archivador metálico
 
   // 3. Estudio UX (station_ux @ 224,544 -> col 7, row 17)
   setTile(6, 15, 12);
@@ -400,12 +410,15 @@ function buildObjectGrid(): number[][] {
   setTile(21, 11, 21);
   setTile(18, 12, 15);
   setTile(21, 12, 15);
+  setTile(20, 16, 26); // Tapete recepción AURA (transitable)
+  setTile(20, 17, 27); // Flecha guía hacia AURA (transitable)
 
   // 5. Zona Dev (station_dev @ 1024,224 -> col 32, row 7)
   setTile(31, 5, 9);
   setTile(32, 5, 10);
   setTile(33, 5, 23); // Lámpara
   setTile(31, 6, 15);
+  setTile(26, 2, 30); // Dispensador de agua
   setTile(27, 2, 19); // Cafetera tech
   setTile(28, 2, 22); // Lounge descanso
   setTile(37, 2, 20); // Planta
@@ -414,8 +427,10 @@ function buildObjectGrid(): number[][] {
   for (const rack of SERVER_RACK_TILES) {
     setTile(rack.col, rack.row, 16);
   }
+  setTile(34, 12, 29); // Canaleta de cables entre racks (transitable)
   setTile(33, 13, 14); // Consola infra
   setTile(34, 13, 23); // Lámpara
+  setTile(32, 16, 28); // Franja precaución entrada servidores (transitable)
 
   // 7. Laboratorio QA (station_qa @ 512,608 -> col 16, row 19)
   setTile(14, 17, 18); // Checklist QA
@@ -424,15 +439,18 @@ function buildObjectGrid(): number[][] {
   setTile(17, 17, 23); // Lámpara
   setTile(15, 18, 15);
   setTile(13, 21, 20);
+  setTile(14, 21, 31); // Archivador metálico QA
 
   // 8. Centro Ciber (station_ciber @ 928,624 -> col 29, row 19.5)
   setTile(28, 17, 13);
   setTile(29, 17, 14);
   setTile(30, 17, 23); // Lámpara
   setTile(28, 18, 15);
+  setTile(36, 21, 31); // Archivador metálico Ciber
   setTile(37, 21, 20);
 
   // Recepción / detalle cerca de entrada suroeste-central
+  setTile(9, 8, 30); // Dispensador de agua recepción
   setTile(10, 8, 19); // Cafetera recepción
   setTile(11, 8, 20);
 

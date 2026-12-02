@@ -50,6 +50,8 @@ function installDebugBridge(): void {
       const store = useGameStore.getState();
       const assetsLoaded =
         (activePhaserGame?.registry.get('assetsLoaded') as string[] | undefined) ?? [];
+      const fallbackAssets =
+        (activePhaserGame?.registry.get('fallbackAssets') as string[] | undefined) ?? [];
 
       return {
         phase: store.phase,
@@ -76,6 +78,7 @@ function installDebugBridge(): void {
           ]),
         ),
         assetsLoaded,
+        fallbackAssets,
       };
     },
 
