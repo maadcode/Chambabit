@@ -50,7 +50,12 @@ export class OfficeScene extends Phaser.Scene {
     left: Phaser.Input.Keyboard.Key;
     right: Phaser.Input.Keyboard.Key;
   };
-  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
+  private cursors!: {
+    up: Phaser.Input.Keyboard.Key;
+    down: Phaser.Input.Keyboard.Key;
+    left: Phaser.Input.Keyboard.Key;
+    right: Phaser.Input.Keyboard.Key;
+  };
   private interactKeys: Phaser.Input.Keyboard.Key[] = [];
 
   private readonly stationNodes = new Map<StationId, StationRuntimeNodes>();
@@ -82,6 +87,8 @@ export class OfficeScene extends Phaser.Scene {
   private stallTimer = 0;
 
   private nearestActiveStationId: StationId | null = null;
+  private lastPromptStationId: StationId | null = null;
+  private lastPromptLabel = '';
   private prevResolvedCount = 0;
   private unsubscribeStore: (() => void) | null = null;
   private walkToStationListener: ((ev: Event) => void) | null = null;
@@ -175,7 +182,17 @@ export class OfficeScene extends Phaser.Scene {
 
     const body = this.player.body as Phaser.Physics.Arcade.Body;
     const isInputLocked =
-      state.phase !== 'PLAYING' || state.activeIncidentId !== null || state.isHelpOpen;
+      state.phase !== 'PLAYING' ||
+      state.activeIncidentId !== null ||
+      state.isHelpOpen ||
+      this.isDomInputFocused();
+
+    if (this.input.keyboard) {
+      if (isInputLocked && this.input.keyboard.enabled) {
+        this.input.keyboard.resetKeys();
+      }
+      this.input.keyboard.enabled = !isInputLocked;
+    }
 
     if (isInputLocked) {
       body.setVelocity(0, 0);
@@ -528,7 +545,7 @@ export class OfficeScene extends Phaser.Scene {
         pointer.event?.stopPropagation();
         sfx.unlock();
         const state = useGameStore.getState();
-        if (state.phase !== 'PLAYING' || state.activeIncidentId !== null) {
+        if (state.phase !== 'PLAYING' || state.activeIncidentId !== null || state.isHelpOpen) {
           return;
         }
         const active = state.getActiveScenarioForStation(station.id);
@@ -537,6 +554,9 @@ export class OfficeScene extends Phaser.Scene {
           this.pendingInteractStation = null;
           this.moveTarget.set(station.standX, station.standY);
           this.hasMoveTarget = true;
+          this.stallTimer = 0;
+          this.lastMovedCheckX = this.player.x;
+          this.lastMovedCheckY = this.player.y;
           this.moveIndicator.setPosition(station.standX, station.standY).setVisible(true);
           return;
         }
@@ -688,25 +708,55 @@ export class OfficeScene extends Phaser.Scene {
     }
   }
 
+  private isDomInputFocused(): boolean {
+    if (typeof document === 'undefined') return false;
+    const activeEl = document.activeElement;
+    if (!activeEl) return false;
+    const tag = activeEl.tagName;
+    return (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      (activeEl as HTMLElement).isContentEditable
+    );
+  }
+
   private setupInputs(): void {
     const keyboard = this.input.keyboard;
     if (keyboard) {
-      this.wasdKeys = keyboard.addKeys({
-        up: Phaser.Input.Keyboard.KeyCodes.W,
-        down: Phaser.Input.Keyboard.KeyCodes.S,
-        left: Phaser.Input.Keyboard.KeyCodes.A,
-        right: Phaser.Input.Keyboard.KeyCodes.D,
-      }) as typeof this.wasdKeys;
+      this.wasdKeys = keyboard.addKeys(
+        {
+          up: Phaser.Input.Keyboard.KeyCodes.W,
+          down: Phaser.Input.Keyboard.KeyCodes.S,
+          left: Phaser.Input.Keyboard.KeyCodes.A,
+          right: Phaser.Input.Keyboard.KeyCodes.D,
+        },
+        false,
+        false,
+      ) as typeof this.wasdKeys;
 
-      this.cursors = keyboard.createCursorKeys();
+      this.cursors = keyboard.addKeys(
+        {
+          up: Phaser.Input.Keyboard.KeyCodes.UP,
+          down: Phaser.Input.Keyboard.KeyCodes.DOWN,
+          left: Phaser.Input.Keyboard.KeyCodes.LEFT,
+          right: Phaser.Input.Keyboard.KeyCodes.RIGHT,
+        },
+        false,
+        false,
+      ) as typeof this.cursors;
 
-      const keyE = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E);
-      const keySpace = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-      const keyEnter = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER);
+      const keyE = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.E, false, false);
+      const keySpace = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE, false, false);
+      const keyEnter = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ENTER, false, false);
       this.interactKeys = [keyE, keySpace, keyEnter];
+      keyboard.clearCaptures();
 
       for (const k of this.interactKeys) {
         k.on('down', () => {
+          if (this.isDomInputFocused()) {
+            return;
+          }
           sfx.unlock();
           const state = useGameStore.getState();
           if (state.phase !== 'PLAYING' || state.activeIncidentId !== null || state.isHelpOpen) {
@@ -852,20 +902,26 @@ export class OfficeScene extends Phaser.Scene {
 
     this.nearestActiveStationId = bestId;
     if (bestId) {
-      const station = STATION_PLACEMENTS[bestId];
-      this.promptText.setText(bestLabel);
-      const bg = this.promptPill.list[0] as Phaser.GameObjects.Rectangle;
-      bg.setSize(Math.max(160, this.promptText.width + 20), 26);
-      bg.updateDisplayOrigin();
-      this.promptPill.setPosition(station.x, station.y - 62);
+      if (bestId !== this.lastPromptStationId || bestLabel !== this.lastPromptLabel) {
+        const station = STATION_PLACEMENTS[bestId];
+        this.promptText.setText(bestLabel);
+        const bg = this.promptPill.list[0] as Phaser.GameObjects.Rectangle;
+        bg.setSize(Math.max(160, this.promptText.width + 20), 26);
+        bg.updateDisplayOrigin();
+        this.promptPill.setPosition(station.x, station.y - 62);
+        this.lastPromptStationId = bestId;
+        this.lastPromptLabel = bestLabel;
+      }
       this.updatePromptVisibility(true);
     } else {
+      this.lastPromptStationId = null;
+      this.lastPromptLabel = '';
       this.updatePromptVisibility(false);
     }
   }
 
   private updatePromptVisibility(visible: boolean): void {
-    if (this.promptPill) {
+    if (this.promptPill && this.promptPill.visible !== visible) {
       this.promptPill.setVisible(visible);
     }
   }
@@ -913,7 +969,22 @@ export class OfficeScene extends Phaser.Scene {
     for (const k of this.interactKeys) {
       k.removeAllListeners();
     }
+    if (this.input.keyboard) {
+      this.input.keyboard.enabled = true;
+    }
     this.input.removeAllListeners();
+    this.stationNodes.clear();
+    this.lampHalos.length = 0;
+    this.coldCoffeeSprites.length = 0;
+    this.pizzaBoxSprites.length = 0;
+    this.zzzBubbles.length = 0;
+    this.serverSparkSprites.length = 0;
+    this.activeParticles.length = 0;
+    this.nearestActiveStationId = null;
+    this.lastPromptStationId = null;
+    this.lastPromptLabel = '';
+    this.auraNpcSprite = null;
+    this.auraGlow = null;
     clearActiveOfficeScene();
   }
 }

@@ -40,7 +40,7 @@ export const RpgCard = forwardRef<HTMLDivElement, RpgCardProps>(function RpgCard
     <div
       ref={ref}
       data-testid="rpg-card"
-      className="w-full overflow-hidden rounded-2xl border-2 border-cyan-400/60 bg-slate-950 p-5 text-slate-100 shadow-2xl"
+      className="w-full max-w-full overflow-hidden rounded-2xl border-2 border-cyan-400/60 bg-slate-950 p-5 text-slate-100"
       style={{
         backgroundImage:
           'radial-gradient(circle at top right, rgba(34, 211, 238, 0.16), transparent 45%), radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.12), transparent 50%)',
@@ -74,7 +74,7 @@ export const RpgCard = forwardRef<HTMLDivElement, RpgCardProps>(function RpgCard
 
       {/* Middle Body: Radar + Top 2 */}
       <div className="mt-4 grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/75 p-2">
+        <div className="min-w-0 rounded-xl border border-slate-800 bg-slate-900/75 p-2">
           <SpecialtyRadarChart
             affinityScores={affinityScores}
             topTwoIds={[top1.id, top2.id]}
@@ -82,7 +82,7 @@ export const RpgCard = forwardRef<HTMLDivElement, RpgCardProps>(function RpgCard
           />
         </div>
 
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <div className="rounded-xl border border-cyan-500/30 bg-slate-900/80 p-3">
             <p className="font-mono text-[10px] font-bold text-cyan-300 uppercase">
               Top 2 Afinidad Natural

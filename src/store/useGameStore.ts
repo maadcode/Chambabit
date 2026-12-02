@@ -10,8 +10,10 @@ import {
 import { resolveStationId } from '../config/officeLayout';
 import {
   BLOCK_SPECIALTIES,
+  getSpecialtyByStation,
   SPECIALTY_ORDER,
   type SpecialtyId,
+  type StationId,
 } from '../config/specialties';
 import { drawShiftScenarios } from '../content/scenarioLoader';
 import type {
@@ -88,6 +90,7 @@ export interface GameStoreActions {
 }
 
 export type GameStore = GameStateData & GameStoreActions;
+export type PersistedGameState = Omit<GameStateData, 'isHelpOpen' | 'blockBanner'>;
 
 function createEmptyAffinityScores(): Record<SpecialtyId, number> {
   return {
@@ -133,11 +136,105 @@ function createInitialShiftState(playerName = 'Trainee Anónimo', phase: GamePha
   };
 }
 
-function getAllDrawnScenarioList(state: Pick<GameStateData, 'drawnScenarios' | 'finalScenario'>): AnyScenario[] {
-  return [
-    ...SPECIALTY_ORDER.map((spec) => state.drawnScenarios[spec]),
-    state.finalScenario,
-  ];
+function extractPersistedState(state: GameStateData): PersistedGameState {
+  return {
+    schemaVersion: state.schemaVersion,
+    phase: state.phase,
+    playerName: state.playerName,
+    currentBlock: state.currentBlock,
+    currentMinutes: state.currentMinutes,
+    budget: state.budget,
+    stability: state.stability,
+    isAusterityMode: state.isAusterityMode,
+    everEnteredAusterity: state.everEnteredAusterity,
+    isOvertimeMode: state.isOvertimeMode,
+    everEnteredOvertime: state.everEnteredOvertime,
+    isMuted: state.isMuted,
+    drawnScenarios: state.drawnScenarios,
+    finalScenario: state.finalScenario,
+    activeScenarioIds: state.activeScenarioIds,
+    resolvedScenarioIds: state.resolvedScenarioIds,
+    activeIncidentId: state.activeIncidentId,
+    lastResolution: state.lastResolution,
+    resolvedHistory: state.resolvedHistory,
+    dominoFlags: state.dominoFlags,
+    appliedDominoPenalties: state.appliedDominoPenalties,
+    affinityScores: state.affinityScores,
+  };
+}
+
+function isValidPersistedState(raw: unknown): raw is PersistedGameState {
+  if (!raw || typeof raw !== 'object') {
+    return false;
+  }
+  const candidate = raw as Partial<PersistedGameState>;
+  if (candidate.schemaVersion !== 1) return false;
+  if (
+    candidate.phase !== 'ONBOARDING' &&
+    candidate.phase !== 'PLAYING' &&
+    candidate.phase !== 'REPORT'
+  ) {
+    return false;
+  }
+  if (
+    candidate.currentBlock !== 1 &&
+    candidate.currentBlock !== 2 &&
+    candidate.currentBlock !== 3
+  ) {
+    return false;
+  }
+  if (typeof candidate.playerName !== 'string') return false;
+  if (
+    typeof candidate.currentMinutes !== 'number' ||
+    !Number.isFinite(candidate.currentMinutes) ||
+    typeof candidate.budget !== 'number' ||
+    !Number.isFinite(candidate.budget) ||
+    typeof candidate.stability !== 'number' ||
+    !Number.isFinite(candidate.stability)
+  ) {
+    return false;
+  }
+  if (
+    !Array.isArray(candidate.activeScenarioIds) ||
+    !Array.isArray(candidate.resolvedScenarioIds) ||
+    !Array.isArray(candidate.resolvedHistory) ||
+    !Array.isArray(candidate.dominoFlags)
+  ) {
+    return false;
+  }
+  if (!candidate.drawnScenarios || typeof candidate.drawnScenarios !== 'object') {
+    return false;
+  }
+  for (let i = 0; i < SPECIALTY_ORDER.length; i++) {
+    const spec = SPECIALTY_ORDER[i];
+    const scenario = candidate.drawnScenarios[spec];
+    if (
+      !scenario ||
+      typeof scenario.id !== 'string' ||
+      scenario.specialty !== spec ||
+      !Array.isArray(scenario.choices)
+    ) {
+      return false;
+    }
+  }
+  if (
+    !candidate.finalScenario ||
+    typeof candidate.finalScenario.id !== 'string' ||
+    candidate.finalScenario.specialty !== 'final' ||
+    !Array.isArray(candidate.finalScenario.choices)
+  ) {
+    return false;
+  }
+  if (!candidate.affinityScores || typeof candidate.affinityScores !== 'object') {
+    return false;
+  }
+  for (let i = 0; i < SPECIALTY_ORDER.length; i++) {
+    const val = candidate.affinityScores[SPECIALTY_ORDER[i]];
+    if (typeof val !== 'number' || !Number.isFinite(val)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function computeBlockTransition(state: GameStateData): Partial<GameStateData> {
@@ -202,7 +299,7 @@ function computeBlockTransition(state: GameStateData): Partial<GameStateData> {
 }
 
 export const useGameStore = create<GameStore>()(
-  persist(
+  persist<GameStore, [], [], PersistedGameState>(
     (set, get) => ({
       ...createInitialShiftState('Trainee Anónimo', 'ONBOARDING'),
 
@@ -238,8 +335,12 @@ export const useGameStore = create<GameStore>()(
 
       getScenarioById: (scenarioId: string): AnyScenario | null => {
         const state = get();
-        for (const item of getAllDrawnScenarioList(state)) {
-          if (item.id === scenarioId) {
+        if (state.finalScenario.id === scenarioId) {
+          return state.finalScenario;
+        }
+        for (let i = 0; i < SPECIALTY_ORDER.length; i++) {
+          const item = state.drawnScenarios[SPECIALTY_ORDER[i]];
+          if (item && item.id === scenarioId) {
             return item;
           }
         }
@@ -249,8 +350,22 @@ export const useGameStore = create<GameStore>()(
       getActiveScenarioForStation: (stationId: string): AnyScenario | null => {
         const state = get();
         const resolvedStation = resolveStationId(stationId) ?? stationId;
-        for (const activeId of state.activeScenarioIds) {
-          const scenario = state.getScenarioById(activeId);
+        if (
+          resolvedStation === 'station_aura' &&
+          state.activeScenarioIds.includes(state.finalScenario.id)
+        ) {
+          return state.finalScenario;
+        }
+        const spec = getSpecialtyByStation(resolvedStation as StationId);
+        if (spec) {
+          const candidate = state.drawnScenarios[spec.id];
+          if (candidate && state.activeScenarioIds.includes(candidate.id)) {
+            return candidate;
+          }
+          return null;
+        }
+        for (let i = 0; i < state.activeScenarioIds.length; i++) {
+          const scenario = state.getScenarioById(state.activeScenarioIds[i]);
           if (scenario && scenario.stationId === resolvedStation) {
             return scenario;
           }
@@ -279,6 +394,8 @@ export const useGameStore = create<GameStore>()(
         let nextEverAusterity = state.everEnteredAusterity;
         let appliedDominoPenalties = state.appliedDominoPenalties;
 
+        let enteredAusterityViaDomino = false;
+
         // Apply accumulated Domino Flag penalties once upon opening the Final Integrated Incident
         if (
           targetScenario.specialty === 'final' &&
@@ -293,12 +410,16 @@ export const useGameStore = create<GameStore>()(
             }
           }
           if (nextBudget <= GAME_BALANCE.AUSTERITY_BUDGET_THRESHOLD) {
+            enteredAusterityViaDomino = !state.isAusterityMode;
             nextAusterity = true;
             nextEverAusterity = true;
           }
         }
 
         sfx.play('sfx_interact');
+        if (enteredAusterityViaDomino) {
+          setTimeout(() => sfx.play('sfx_austerity'), 180);
+        }
         set({
           activeIncidentId: targetScenario.id,
           lastResolution: null,
@@ -486,18 +607,28 @@ export const useGameStore = create<GameStore>()(
       name: 'chambabit_state_v1',
       storage: createJSONStorage(() => localStorage),
       version: 1,
-      migrate: (persistedState: unknown, version: number) => {
-        if (
-          version !== 1 ||
-          !persistedState ||
-          typeof persistedState !== 'object' ||
-          (persistedState as Partial<GameStateData>).schemaVersion !== 1 ||
-          !(persistedState as Partial<GameStateData>).drawnScenarios ||
-          !(persistedState as Partial<GameStateData>).finalScenario
-        ) {
-          return createInitialShiftState('Trainee Anónimo', 'ONBOARDING') as unknown as GameStore;
+      partialize: (state) => extractPersistedState(state),
+      migrate: (persistedState: unknown, version: number): PersistedGameState => {
+        if (version !== 1 || !isValidPersistedState(persistedState)) {
+          return extractPersistedState(
+            createInitialShiftState('Trainee Anónimo', 'ONBOARDING'),
+          );
         }
-        return persistedState as unknown as GameStore;
+        return persistedState;
+      },
+      merge: (persistedState: unknown, currentState: GameStore): GameStore => {
+        if (!isValidPersistedState(persistedState)) {
+          return {
+            ...currentState,
+            ...createInitialShiftState('Trainee Anónimo', 'ONBOARDING'),
+          };
+        }
+        return {
+          ...currentState,
+          ...persistedState,
+          isHelpOpen: false,
+          blockBanner: null,
+        };
       },
       onRehydrateStorage: () => (rehydrated) => {
         if (rehydrated) {

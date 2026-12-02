@@ -48,6 +48,7 @@ const SFX_PRESETS: Record<SfxKey, ZzfxParams> = {
 
 class ZzfxAudioEngine {
   private ctx: AudioContext | null = null;
+  private readonly bufferCache = new Map<SfxKey, AudioBuffer>();
   private muted = false;
   private lastStepAt = 0;
 
@@ -60,11 +61,15 @@ class ZzfxAudioEngine {
   }
 
   unlock(): void {
-    const ctx = this.getOrCreateContext();
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {
-        // Ignore autoplay restrictions before user gesture
-      });
+    try {
+      const ctx = this.getOrCreateContext();
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {
+          // Ignore autoplay restrictions before user gesture
+        });
+      }
+    } catch {
+      // Ignore AudioContext restriction in restricted environments
     }
   }
 
@@ -86,14 +91,21 @@ class ZzfxAudioEngine {
       if (!ctx) return;
 
       if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => undefined);
+        try {
+          ctx.resume().catch(() => undefined);
+        } catch {
+          // Safe no-op if resume throws synchronously
+        }
       }
 
-      const samples = this.synthesizeSamples(SFX_PRESETS[key]);
-      if (samples.length === 0) return;
-
-      const buffer = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
-      buffer.getChannelData(0).set(samples);
+      let buffer = this.bufferCache.get(key);
+      if (!buffer) {
+        const samples = this.synthesizeSamples(SFX_PRESETS[key]);
+        if (samples.length === 0) return;
+        buffer = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
+        buffer.getChannelData(0).set(samples);
+        this.bufferCache.set(key, buffer);
+      }
 
       const source = ctx.createBufferSource();
       source.buffer = buffer;
@@ -111,14 +123,18 @@ class ZzfxAudioEngine {
     if (this.ctx) {
       return this.ctx;
     }
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) {
+        return null;
+      }
+      this.ctx = new AudioCtx();
+      return this.ctx;
+    } catch {
       return null;
     }
-    this.ctx = new AudioCtx();
-    return this.ctx;
   }
 
   private synthesizeSamples(params: ZzfxParams): Float32Array {

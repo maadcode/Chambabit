@@ -42,7 +42,7 @@ export function VocationalReportModal() {
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackEmail, setFeedbackEmail] = useState('');
-  const [feedbackSent, setFeedbackSent] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [feedbackSent, setFeedbackSent] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   const summary = useMemo(
     () => computeVocationalSummary(affinityScores),
@@ -71,11 +71,18 @@ export function VocationalReportModal() {
     try {
       const dataUrl = await toPng(cardRef.current, {
         pixelRatio: 2,
-        cacheBust: true,
         backgroundColor: '#020617',
+        skipFonts: true,
       });
+      const safeSlug =
+        playerName
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'trainee';
       const link = document.createElement('a');
-      link.download = `chambabit-${playerName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+      link.download = `chambabit-${safeSlug}.png`;
       link.href = dataUrl;
       link.click();
       setExportStatus('done');
@@ -119,7 +126,7 @@ export function VocationalReportModal() {
 
     if (COMMUNITY_LINKS.hasFormspree) {
       try {
-        await fetch(COMMUNITY_LINKS.formspreeUrl, {
+        const res = await fetch(COMMUNITY_LINKS.formspreeUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
@@ -129,8 +136,12 @@ export function VocationalReportModal() {
             topSpecialties: `${top1.id},${top2.id}`,
           }),
         });
+        if (!res.ok) {
+          throw new Error('Formspree error');
+        }
       } catch {
-        // Confirm locally even if network fails
+        setFeedbackSent('error');
+        return;
       }
     }
 
@@ -396,7 +407,7 @@ export function VocationalReportModal() {
               </span>
               <div className="flex flex-wrap gap-2">
                 {uniqueAuthors.map((author, i) =>
-                  author.linkedin && !author.anonymous ? (
+                  author.linkedin && author.linkedin.startsWith('https://') && !author.anonymous ? (
                     <a
                       key={i}
                       href={author.linkedin}
@@ -465,6 +476,11 @@ export function VocationalReportModal() {
                   </p>
                 ) : (
                   <>
+                    {feedbackSent === 'error' && (
+                      <p className="rounded-xl border border-rose-500/40 bg-rose-500/15 p-2.5 text-xs font-semibold text-rose-200">
+                        No se pudo enviar tu mensaje al servidor externo. Intenta nuevamente en unos momentos.
+                      </p>
+                    )}
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <input
                         type="email"

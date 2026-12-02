@@ -78,7 +78,18 @@ export const AuraSuggestionSchema = z
 export const AuthorSchema = z.object({
   name: z.string().min(2).max(80),
   role: z.string().max(80).optional(),
-  linkedin: z.string().url().optional(),
+  linkedin: z
+    .string()
+    .trim()
+    .refine(
+      (val) => val === '' || val.startsWith('https://'),
+      'El enlace de LinkedIn debe comenzar estrictamente con https://',
+    )
+    .refine(
+      (val) => val === '' || z.string().url().safeParse(val).success,
+      'El enlace de LinkedIn debe ser una URL válida',
+    )
+    .optional(),
   anonymous: z.boolean().optional(),
 });
 
@@ -174,6 +185,20 @@ export const FinalScenarioSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: 'Cada opción en choices debe tener un id único.',
+        path: ['choices'],
+      });
+    }
+
+    const kinds = new Set(scenario.choices.map((c) => c.kind));
+    if (
+      !kinds.has('ia_blind_trust') ||
+      !kinds.has('ia_critical_audit') ||
+      !kinds.has('manual')
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'choices debe incluir las 3 posturas: ia_blind_trust, ia_critical_audit y manual.',
         path: ['choices'],
       });
     }

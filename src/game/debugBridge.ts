@@ -16,6 +16,9 @@ export function registerPhaserGame(game: Phaser.Game): void {
 export function unregisterPhaserGame(): void {
   activePhaserGame = null;
   activeOfficeScene = null;
+  if (typeof window !== 'undefined') {
+    delete window.__DEBUG_GAME__;
+  }
 }
 
 export function setActiveOfficeScene(scene: OfficeScene): void {
