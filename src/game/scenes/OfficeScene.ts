@@ -73,8 +73,8 @@ export class OfficeScene extends Phaser.Scene {
   private hasMoveTarget = false;
   private pendingInteractStation: StationId | null = null;
   private lastFacing: 'down' | 'up' | 'left' | 'right' = 'down';
-  private lastMovedCheckX = PLAYER_SPAWN.x;
-  private lastMovedCheckY = PLAYER_SPAWN.y;
+  private lastMovedCheckX: number = PLAYER_SPAWN.x;
+  private lastMovedCheckY: number = PLAYER_SPAWN.y;
   private stallTimer = 0;
 
   private nearestActiveStationId: StationId | null = null;
