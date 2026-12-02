@@ -1,0 +1,64 @@
+{
+  "id": "qa-caso-borde-pagos",
+  "specialty": "qa",
+  "block": 2,
+  "stationId": "station_qa",
+  "npcId": "npc_valeria",
+  "npcName": "Valeria",
+  "npcRole": "Especialista QA & Ciber",
+  "title": "Las pruebas básicas salen 'en verde', pero falta probar la vida real",
+  "context": "El equipo probó comprar con una tarjeta perfecta y conexión de oficina veloz, y todo salió bien. Valeria recuerda que en la calle los usuarios tienen señal lenta, nombres con tildes o 'ñ', y a veces hacen doble clic por ansiedad.",
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Generar batería de 12 casos límite realistas",
+    "pitch": "Puedo generar en 5 segundos un listado de pruebas incómodas: doble clic en Pagar, conexión lenta 3G, tildes/ñ y montos en cero.",
+    "isTrap": false
+  },
+  "choices": [
+    {
+      "id": "qa-blind-suite",
+      "label": "Ejecutar la lista automática de AURA tal cual",
+      "description": "Corres rápidamente los 12 escenarios generados por AURA para cubrir lo principal antes del cierre.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 35,
+      "budgetDelta": 200,
+      "stabilityDelta": 6,
+      "affinityWeights": {
+        "qa": 3
+      },
+      "feedback": "La batería detectó que el doble clic cobraba dos veces un pedido. ¡Buen filtro rápido!"
+    },
+    {
+      "id": "qa-audit-edge",
+      "label": "Combinar la lista de AURA con pruebas reales en celular lento",
+      "description": "Aprovechas los 12 casos de AURA y sumas pruebas humanas simulando mala señal y errores de dedo en un teléfono real.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 50,
+      "budgetDelta": 400,
+      "stabilityDelta": 14,
+      "affinityWeights": {
+        "qa": 5,
+        "ux": 2
+      },
+      "feedback": "Valeria celebra: encontraron tanto el cobro doble como un bloqueo cuando el usuario perdía señal justo al confirmar."
+    },
+    {
+      "id": "qa-manual-checklist",
+      "label": "Redactar y ejecutar cada prueba manualmente sin IA",
+      "description": "Construyes tu propia lista desde cero con Valeria probando pantalla por pantalla.",
+      "kind": "manual",
+      "timeDeltaMinutes": 85,
+      "budgetDelta": -300,
+      "stabilityDelta": 8,
+      "affinityWeights": {
+        "qa": 4
+      },
+      "feedback": "Cuidaron el detalle con muchísimo rigor, aunque consumió casi todo el margen horario de la tarde."
+    }
+  ],
+  "learningNote": "En Testing / QA, el 'camino feliz' (cuando el usuario hace todo perfecto) casi nunca falla. La calidad nace de pensar como alguien apurado, con mala señal o escribiendo caracteres inesperados ('casos borde').",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}

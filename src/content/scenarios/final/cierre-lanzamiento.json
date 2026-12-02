@@ -1,0 +1,107 @@
+{
+  "id": "final-cierre-lanzamiento",
+  "specialty": "final",
+  "block": 3,
+  "stationId": "station_aura",
+  "npcId": "npc_aura",
+  "npcName": "AURA & Todo el Equipo",
+  "npcRole": "Sala de Juntas · Cierre de Lanzamiento",
+  "title": "El botón rojo de lanzamiento: último chequeo del día",
+  "context": "Todo el equipo se reúne en la Sala Central alrededor de AURA para decidir cómo cerrar el primer lanzamiento público de la startup. Todo lo que decidiste durante la mañana y la tarde pesa sobre esta mesa.",
+  "dominoVariants": [
+    {
+      "flag": "leaked_keys",
+      "headline": "Efecto Dominó · Alerta Crítica de Credenciales",
+      "impactText": "Al preparar el lanzamiento, Valeria detecta intentos raros de acceso usando la contraseña vieja que quedó en el historial.",
+      "stabilityPenalty": -12,
+      "budgetPenalty": -800
+    },
+    {
+      "flag": "overprovisioned_cloud",
+      "headline": "Efecto Dominó · Factura Cloud en Rojo",
+      "impactText": "Mateo muestra la factura de los servidores gigantes que quedaron encendidos toda la tarde; toca ajustar recursos antes de abrir.",
+      "stabilityPenalty": -8,
+      "budgetPenalty": -1000
+    },
+    {
+      "flag": "dirty_dataset",
+      "headline": "Efecto Dominó · Cifras Contradictorias",
+      "impactText": "Carlos necesita corregir en vivo los reportes duplicados de la mañana antes de enviar el resumen final a gerencia.",
+      "stabilityPenalty": -8,
+      "budgetPenalty": -400
+    },
+    {
+      "flag": "scope_creep_chaos",
+      "headline": "Efecto Dominó · Promesas Pendientes",
+      "impactText": "El cliente pregunta por el módulo extra que AURA prometió en la mañana; toca manejar expectativas antes de salir en vivo.",
+      "stabilityPenalty": -10,
+      "budgetPenalty": -500
+    }
+  ],
+  "defaultVariant": {
+    "headline": "Jornada Sólida · Sin Bombas de Tiempo Ocultas",
+    "impactText": "¡Gran trabajo! Detectaste o evitaste las trampas críticas del día. El equipo llega sereno al cierre y solo falta elegir la estrategia de salida."
+  },
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Resumen de salida controlada (Canary Rollout)",
+    "pitch": "Basado en el estado actual del equipo, recomiendo activar primero el lanzamiento para el 10% de usuarios durante 30 minutos y monitorear en vivo antes de abrir al 100%.",
+    "isTrap": false
+  },
+  "choices": [
+    {
+      "id": "final-blind-all-in",
+      "label": "Lanzar al 100% de golpe confiando en la automatización",
+      "description": "Publicas para todo el mundo de inmediato usando el despliegue exprés para terminar cuanto antes.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 25,
+      "budgetDelta": 500,
+      "stabilityDelta": -8,
+      "affinityWeights": {
+        "gestion": 1,
+        "infra": 1
+      },
+      "feedback": "El lanzamiento salió rapidísimo, aunque el equipo contuvo la respiración durante los primeros minutos de tráfico total."
+    },
+    {
+      "id": "final-audit-canary",
+      "label": "Aplicar el despliegue gradual (10% -> 100%) verificando métricas",
+      "description": "Sigues el plan gradual propuesto por AURA mientras Valeria, Mateo, Sofía y Carlos validan alertas, UX y costos en tiempo real.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 45,
+      "budgetDelta": 1000,
+      "stabilityDelta": 15,
+      "affinityWeights": {
+        "gestion": 3,
+        "infra": 3,
+        "qa": 3,
+        "ciber": 2,
+        "dev": 2,
+        "datos": 2,
+        "ux": 2
+      },
+      "feedback": "¡Cierre maestro! Los primeros usuarios navegaron sin fallos, el tablero confirmó datos limpios y el equipo celebra tu criterio."
+    },
+    {
+      "id": "final-manual-warroom",
+      "label": "Revisión manual completa punto por punto con el equipo",
+      "description": "Prefieres repasar manualmente cada lista de control con los cuatro líderes antes de apretar el botón de salida.",
+      "kind": "manual",
+      "timeDeltaMinutes": 80,
+      "budgetDelta": 200,
+      "stabilityDelta": 10,
+      "affinityWeights": {
+        "qa": 3,
+        "ciber": 3,
+        "gestion": 2,
+        "dev": 2
+      },
+      "feedback": "Cerraron tarde, pero con absoluta tranquilidad y una retrospectiva honesta sobre lo aprendido hoy."
+    }
+  ],
+  "learningNote": "En la industria tech, nadie lanza cambios grandes a ciegas al 100% si puede evitarlo. El despliegue gradual ('Canary Release') más el trabajo en equipo reducen riesgos y protegen tanto al usuario como al negocio.",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}

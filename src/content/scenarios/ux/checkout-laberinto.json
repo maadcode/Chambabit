@@ -1,0 +1,65 @@
+{
+  "id": "ux-checkout-laberinto",
+  "specialty": "ux",
+  "block": 1,
+  "stationId": "station_ux",
+  "npcId": "npc_sofia",
+  "npcName": "Sofía",
+  "npcRole": "Product & UX Lead",
+  "title": "Los clientes llenan el carrito pero abandonan antes de pagar",
+  "context": "La nueva pantalla de pago se ve elegante en computadoras grandes, pero 7 de cada 10 usuarios salen sin completar su compra. Sofía sospecha que algo está confundiendo o bloqueando a quienes entran desde el celular.",
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Analizar mapa de calor y simplificar campos",
+    "pitch": "Revisé los eventos de pantalla: en celulares pequeños el botón 'Confirmar pago' queda oculto debajo de un formulario de 8 campos opcionales. Te propongo reducirlo a 3 pasos claros.",
+    "isTrap": false
+  },
+  "choices": [
+    {
+      "id": "ux-blind-apply",
+      "label": "Aplicar directo la propuesta simplificada de AURA",
+      "description": "Implementas de inmediato el flujo de 3 campos con botón fijo visible abajo para desbloquear compras hoy.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 30,
+      "budgetDelta": 600,
+      "stabilityDelta": 6,
+      "affinityWeights": {
+        "ux": 3,
+        "gestion": 1
+      },
+      "feedback": "¡Funcionó! AURA acertó con el diagnóstico en móviles y las primeras compras completadas empezaron a entrar enseguida."
+    },
+    {
+      "id": "ux-audit-prototype",
+      "label": "Tomar el diagnóstico de AURA y validarlo con 3 usuarios reales",
+      "description": "Adoptas los 3 campos que detectó AURA, pero haces una prueba rápida de 15 min mirando cómo navegan 3 personas en celular.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 50,
+      "budgetDelta": 800,
+      "stabilityDelta": 12,
+      "affinityWeights": {
+        "ux": 5,
+        "datos": 2
+      },
+      "feedback": "Sofía aplaude: además de confirmar el botón oculto, una usuaria notó que faltaba mostrar el costo de envío antes de pedir la tarjeta."
+    },
+    {
+      "id": "ux-manual-interviews",
+      "label": "Entrevistar usuarios desde cero y redibujar en papel",
+      "description": "Ignoras el resumen automático de AURA y dedicas la mañana a observar pruebas manuales y bocetar pantallas nuevas.",
+      "kind": "manual",
+      "timeDeltaMinutes": 80,
+      "budgetDelta": -400,
+      "stabilityDelta": 5,
+      "affinityWeights": {
+        "ux": 4
+      },
+      "feedback": "Obtuviste hallazgos empáticos valiosos, aunque la solución tardará más en implementarse por no aprovechar el análisis rápido previo."
+    }
+  ],
+  "learningNote": "En Diseño UX, menos fricción significa más personas logrando su objetivo. A veces la IA acelera muchísimo detectar cuellos de botella en métricas, pero observar a personas reales siempre revela detalles humanos únicos.",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}

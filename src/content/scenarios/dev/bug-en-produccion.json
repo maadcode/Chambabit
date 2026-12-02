@@ -1,0 +1,64 @@
+{
+  "id": "dev-bug-en-produccion",
+  "specialty": "dev",
+  "block": 2,
+  "stationId": "station_dev",
+  "npcId": "npc_mateo",
+  "npcName": "Mateo",
+  "npcRole": "Tech Lead (Dev & Infra)",
+  "title": "El carrito se congela cuando alguien borra un cupón de descuento",
+  "context": "Varios clientes reportan que la pantalla se queda en blanco si escriben un código de descuento y luego lo borran. Mateo está saturado con el lanzamiento y necesita aislar por qué se traba la aplicación.",
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Localizar el fallo y sugerir validación segura",
+    "pitch": "Rastreé el registro de errores: el cálculo asume que siempre existe un porcentaje numérico, y al quedar vacío intenta dividir texto. Puedo generar la validación limpia ahora mismo.",
+    "isTrap": false
+  },
+  "choices": [
+    {
+      "id": "dev-blind-patch",
+      "label": "Aceptar el parche exacto sugerido por AURA",
+      "description": "Aplicas el bloque que detectó AURA para manejar cupones vacíos y vuelves rápido a otros pendientes.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 25,
+      "budgetDelta": 300,
+      "stabilityDelta": 6,
+      "affinityWeights": {
+        "dev": 3
+      },
+      "feedback": "El error desapareció rápido y los clientes pudieron borrar cupones sin congelar la app, aunque quedó pendiente revisar casos con espacios en blanco."
+    },
+    {
+      "id": "dev-audit-fix",
+      "label": "Usar la pista de AURA para corregir la causa y escribir una prueba",
+      "description": "Confirmas con Mateo la línea señalada por AURA, limpias espacios/mayúsculas y agregas una verificación automática para que no vuelva a pasar.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 45,
+      "budgetDelta": 500,
+      "stabilityDelta": 12,
+      "affinityWeights": {
+        "dev": 5,
+        "qa": 2
+      },
+      "feedback": "Mateo choca el puño contigo: arreglaron el bug de raíz y la prueba automática protege el carrito contra futuros cambios."
+    },
+    {
+      "id": "dev-manual-debug",
+      "label": "Reproducir y depurar el flujo manualmente línea por línea",
+      "description": "Prefieres leer todo el módulo de carrito desde cero con Mateo para comprender cada detalle sin ayuda de AURA.",
+      "kind": "manual",
+      "timeDeltaMinutes": 75,
+      "budgetDelta": -200,
+      "stabilityDelta": 7,
+      "affinityWeights": {
+        "dev": 4
+      },
+      "feedback": "Aprendiste muchísimo sobre cómo está armada la app por dentro, aunque consumió bastante tiempo de la tarde."
+    }
+  ],
+  "learningNote": "En Desarrollo de Software, encontrar la 'causa raíz' vale mucho más que tapar síntomas. La IA brilla resumiendo pistas de errores largos, pero entender y probar la solución es responsabilidad humana.",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}

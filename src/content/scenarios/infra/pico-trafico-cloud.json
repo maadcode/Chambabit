@@ -1,0 +1,67 @@
+{
+  "id": "infra-pico-trafico-cloud",
+  "specialty": "infra",
+  "block": 2,
+  "stationId": "station_infra",
+  "npcId": "npc_mateo",
+  "npcName": "Mateo",
+  "npcRole": "Tech Lead (Dev & Infra)",
+  "title": "Un video viral multiplicó las visitas x20 y los servidores echan humo",
+  "context": "Una creadora de contenido mencionó la startup y miles de personas entraron al mismo tiempo. La página carga lentísimo porque cada visita vuelve a pedir las mismas imágenes pesadas al servidor principal.",
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Activar modo potencia máxima en la nube",
+    "pitch": "¡No pierdas ni una visita! Con un clic escalo toda la infraestructura al plan Enterprise x16 sin límites de gasto para que vuele al instante.",
+    "isTrap": true,
+    "hiddenConsequence": "AURA contrató servidores gigantes sin tope de presupuesto ni caché: la factura de la nube explotó en minutos mientras el problema de fondo seguía igual."
+  },
+  "choices": [
+    {
+      "id": "infra-blind-scale",
+      "label": "Encender el plan ilimitado que propone AURA",
+      "description": "Subes la potencia de todos los servidores al máximo inmediatamente sin poner límites de costo.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 20,
+      "budgetDelta": -3800,
+      "stabilityDelta": -10,
+      "affinityWeights": {
+        "infra": 1
+      },
+      "feedback": "La página dejó de caerse por unos minutos, pero llegó una alerta roja de facturación que devoró casi todo el presupuesto del sprint.",
+      "emitsDominoFlag": "overprovisioned_cloud"
+    },
+    {
+      "id": "infra-audit-cache",
+      "label": "Pedir a AURA configurar caché y autoescalado con tope de gasto",
+      "description": "Usas a AURA como asistente para guardar copias rápidas (caché) de imágenes repetidas y fijar un límite seguro de presupuesto.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 45,
+      "budgetDelta": -600,
+      "stabilityDelta": 12,
+      "affinityWeights": {
+        "infra": 5,
+        "gestion": 2
+      },
+      "feedback": "¡Brillante! El caché absorbió el 85% del tráfico casi gratis y el sitio aguantó el pico viral con el presupuesto intacto."
+    },
+    {
+      "id": "infra-manual-optimize",
+      "label": "Comprimir imágenes manualmente y activar cola de espera",
+      "description": "Optimizas a mano los archivos más pesados y pones una sala de espera temporal mientras bajas la carga.",
+      "kind": "manual",
+      "timeDeltaMinutes": 80,
+      "budgetDelta": -300,
+      "stabilityDelta": 5,
+      "affinityWeights": {
+        "infra": 4,
+        "ux": 1
+      },
+      "feedback": "El servidor sobrevivió sin gastar de más, aunque algunos visitantes impacientes se fueron esperando su turno en la fila."
+    }
+  ],
+  "learningNote": "En Infraestructura y Cloud (FinOps), escalar a lo bruto pagando más servidores no siempre arregla un cuello de botella: usar caché (guardar copias listas cerca del usuario) y límites de gasto salva millones.",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}

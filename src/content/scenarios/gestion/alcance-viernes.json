@@ -1,0 +1,67 @@
+{
+  "id": "gestion-alcance-viernes",
+  "specialty": "gestion",
+  "block": 1,
+  "stationId": "station_gestion",
+  "npcId": "npc_carlos",
+  "npcName": "Carlos",
+  "npcRole": "Project Manager & Negocio",
+  "title": "El cliente pide un módulo extra 'rapidito' antes de la demo",
+  "context": "Son las 9 de la mañana y el cliente principal acaba de escribir por WhatsApp: quiere agregar un panel completo de exportación a PDF para la presentación de hoy. Si dices que sí a todo sin ajustar nada, el equipo no tendrá tiempo para probar lo que ya estaba prometido.",
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Prometer entrega hoy y autogenerar el módulo",
+    "pitch": "¡Dile que sí sin miedo! Yo puedo generar un diseño rápido en 10 minutos para quedar bien con el cliente y cobrar un bono de urgencia.",
+    "isTrap": true,
+    "hiddenConsequence": "AURA prometió al cliente pantallas sin conectar ni validar. El equipo entra en pánico reescribiendo el plan y el alcance se desborda."
+  },
+  "choices": [
+    {
+      "id": "gestion-blind-promise",
+      "label": "Aceptar todo con la plantilla rápida de AURA",
+      "description": "Respondes al cliente que sí sale hoy usando el módulo automático de AURA sin negociar el resto del plan.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 35,
+      "budgetDelta": -1200,
+      "stabilityDelta": -18,
+      "affinityWeights": {
+        "gestion": 1
+      },
+      "feedback": "Carlos se agarra la cabeza: el cliente celebró 2 minutos, pero ahora exige funcionalidades que nadie ha construido y el equipo trabaja bajo presión absurda.",
+      "emitsDominoFlag": "scope_creep_chaos"
+    },
+    {
+      "id": "gestion-audit-tradeoff",
+      "label": "Usar AURA para armar un trueque de alcance claro",
+      "description": "Le pides a AURA un borrador de respuesta cordial, pero tú defines el trato: entra un resumen básico hoy solo si otro ítem secundario pasa al lunes.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 45,
+      "budgetDelta": 500,
+      "stabilityDelta": 8,
+      "affinityWeights": {
+        "gestion": 5,
+        "ux": 2
+      },
+      "feedback": "Carlos sonríe aliviado: el cliente entendió las prioridades, aceptó el intercambio y el equipo conserva su ritmo sano."
+    },
+    {
+      "id": "gestion-manual-meeting",
+      "label": "Llamar al cliente y replanificar junto al equipo",
+      "description": "Cierras la pantalla de AURA, escuchas qué necesita realmente el cliente en una llamada de 15 minutos y acuerdas fecha realista.",
+      "kind": "manual",
+      "timeDeltaMinutes": 65,
+      "budgetDelta": 0,
+      "stabilityDelta": 10,
+      "affinityWeights": {
+        "gestion": 4,
+        "qa": 1
+      },
+      "feedback": "Tardó un poco más coordinar agendas, pero descubrieron que el cliente solo necesitaba un enlace compartible y no un PDF complejo."
+    }
+  ],
+  "learningNote": "En proyectos tech esto se llama 'Scope Creep' (desbordamiento del alcance): agregar pedidos nuevos sin ajustar tiempo ni presupuesto suele romper la calidad. Gestionar es saber decir 'sí, pero a cambio de qué'.",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}

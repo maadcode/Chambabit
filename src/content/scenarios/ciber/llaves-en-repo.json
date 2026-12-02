@@ -1,0 +1,67 @@
+{
+  "id": "ciber-llaves-en-repo",
+  "specialty": "ciber",
+  "block": 2,
+  "stationId": "station_ciber",
+  "npcId": "npc_valeria",
+  "npcName": "Valeria",
+  "npcRole": "Especialista QA & Ciber",
+  "title": "Alguien subió por error una clave secreta al repositorio compartido",
+  "context": "En la revisión de la tarde aparece un archivo de configuración con la contraseña real de la base de datos escrita en texto plano. Cualquiera con acceso al historial de versiones podría leerla.",
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Borrar la línea del archivo actual",
+    "pitch": "¡Fácil! Puedo borrar esa línea en el último guardado y subir el cambio en 10 segundos. Como ya no se ve en la pantalla principal, problema resuelto.",
+    "isTrap": true,
+    "hiddenConsequence": "AURA solo borró la última foto del archivo, pero el historial completo de versiones sigue guardando la contraseña antigua y no se cambió la clave."
+  },
+  "choices": [
+    {
+      "id": "ciber-blind-delete",
+      "label": "Solo borrar la línea como sugiere AURA y seguir",
+      "description": "Eliminas la contraseña de la vista actual y sigues con el lanzamiento sin cambiar ninguna clave.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 20,
+      "budgetDelta": -1500,
+      "stabilityDelta": -20,
+      "affinityWeights": {
+        "ciber": 1
+      },
+      "feedback": "Valeria enciende la alerta: aunque ya no se vea en el archivo actual, la clave sigue intacta en el historial de cambios y sigue siendo válida.",
+      "emitsDominoFlag": "leaked_keys"
+    },
+    {
+      "id": "ciber-audit-rotate",
+      "label": "Rotar la clave expuesta y pedir a AURA moverla a variables seguras",
+      "description": "Primero invalidas y cambias la contraseña filtrada por una nueva, luego usas a AURA para configurar variables de entorno protegidas.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 45,
+      "budgetDelta": -200,
+      "stabilityDelta": 14,
+      "affinityWeights": {
+        "ciber": 5,
+        "infra": 2
+      },
+      "feedback": "Impecable respuesta de seguridad: la clave antigua ya no sirve de nada y las nuevas credenciales viven fuera del código."
+    },
+    {
+      "id": "ciber-manual-lockdown",
+      "label": "Cambiar accesos a mano y auditar todo el historial",
+      "description": "Rotas todas las contraseñas manualmente y revisas cada archivo junto a Valeria antes de continuar.",
+      "kind": "manual",
+      "timeDeltaMinutes": 80,
+      "budgetDelta": -300,
+      "stabilityDelta": 10,
+      "affinityWeights": {
+        "ciber": 4,
+        "dev": 1
+      },
+      "feedback": "Seguridad blindada al 100%, aunque la revisión manual completa tomó bastante tiempo del cierre."
+    }
+  ],
+  "learningNote": "En Ciberseguridad, un secreto que tocó un historial de código se considera comprometido para siempre: borrar la línea no basta, siempre hay que 'rotar' (cambiar e invalidar) la contraseña inmediatamente.",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}

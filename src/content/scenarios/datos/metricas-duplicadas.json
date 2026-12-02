@@ -1,0 +1,67 @@
+{
+  "id": "datos-metricas-duplicadas",
+  "specialty": "datos",
+  "block": 1,
+  "stationId": "station_datos",
+  "npcId": "npc_carlos",
+  "npcName": "Carlos",
+  "npcRole": "Project Manager & Datos",
+  "title": "El gráfico de ventas muestra el doble de ingresos de la noche a la mañana",
+  "context": "Acaba de llegar la tabla semanal de pedidos de la tienda y muestra ventas récord de un día para otro. Sin embargo, al mirar rápido la planilla notas filas con el mismo número de boleta repetido varias veces cuando un cliente compra más de un producto.",
+  "auraSuggestion": {
+    "promptLabel": "Autocompletar con AURA: Generar reporte ejecutivo listo para enviar",
+    "pitch": "¡Los números se ven espectaculares! Puedo armar ahora mismo unas diapositivas brillantes para presumir el crecimiento frente a los inversionistas.",
+    "isTrap": true,
+    "hiddenConsequence": "AURA sumó filas repetidas sin verificar la estructura de la tabla: cada compra con 3 ítems se contó triple y el reporte promete dinero inexistente."
+  },
+  "choices": [
+    {
+      "id": "datos-blind-chart",
+      "label": "Enviar el gráfico de AURA tal cual al directorio",
+      "description": "Ahorras tiempo publicando las diapositivas optimistas sin revisar por qué subieron tanto las cifras.",
+      "kind": "ia_blind_trust",
+      "timeDeltaMinutes": 25,
+      "budgetDelta": -1800,
+      "stabilityDelta": -15,
+      "affinityWeights": {
+        "datos": 1
+      },
+      "feedback": "Media hora después, Finanzas llama desconcertada: el dinero en caja no coincide con el gráfico y hay que retractarse frente a todos.",
+      "emitsDominoFlag": "dirty_dataset"
+    },
+    {
+      "id": "datos-audit-dedupe",
+      "label": "Pedir a AURA que agrupe por ID único de boleta y validar",
+      "description": "Le indicas a AURA la regla exacta para no contar boletas repetidas y luego verificas manualmente 5 pedidos reales.",
+      "kind": "ia_critical_audit",
+      "timeDeltaMinutes": 45,
+      "budgetDelta": 400,
+      "stabilityDelta": 8,
+      "affinityWeights": {
+        "datos": 5,
+        "qa": 2
+      },
+      "feedback": "¡Golazo! Detectaron la duplicación a tiempo y además descubrieron qué productos se compran juntos más seguido."
+    },
+    {
+      "id": "datos-manual-clean",
+      "label": "Limpiar la tabla manualmente paso a paso con Carlos",
+      "description": "Revisan boleta por boleta con filtros básicos para entender de dónde salió el error antes de hacer ningún gráfico.",
+      "kind": "manual",
+      "timeDeltaMinutes": 75,
+      "budgetDelta": 0,
+      "stabilityDelta": 6,
+      "affinityWeights": {
+        "datos": 4,
+        "gestion": 1
+      },
+      "feedback": "Les tomó buena parte de la mañana, pero entregaron un reporte 100% confiable y documentado para futuros cierres."
+    }
+  ],
+  "learningNote": "Regla de oro en Ciencia e Ingeniería de Datos: 'Basura entra, basura sale' (Garbage In, Garbage Out). Un gráfico hermoso construido sobre datos duplicados es más peligroso que no tener gráfico.",
+  "author": {
+    "name": "Comunidad ChambaBit",
+    "role": "Equipo Curatorial",
+    "anonymous": true
+  }
+}
