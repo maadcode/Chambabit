@@ -1,4 +1,5 @@
-const FALLBACK_REPO_URL = 'https://github.com/chambabit/chambabit';
+const FALLBACK_REPO_URL = 'https://github.com/maadcode/chambabit';
+const FALLBACK_FORMSPREE_URL = 'https://formspree.io/f/xqpqrwkq';
 
 function normalizeUrl(raw: string | undefined, fallback: string): string {
   const cleaned = raw?.trim() ?? '';
@@ -10,7 +11,7 @@ function normalizeUrl(raw: string | undefined, fallback: string): string {
 
 const configuredRepo = import.meta.env.VITE_REPO_URL?.trim() ?? '';
 const repoUrl = normalizeUrl(configuredRepo, FALLBACK_REPO_URL);
-const formspreeUrl = import.meta.env.VITE_FORMSPREE_URL?.trim() ?? '';
+const formspreeUrl = normalizeUrl(import.meta.env.VITE_FORMSPREE_URL, FALLBACK_FORMSPREE_URL);
 
 export const COMMUNITY_LINKS = {
   repoUrl,
