@@ -1,0 +1,32 @@
+# Dependencies & Build
+node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# Environment variables (keep template tracked)
+.env*
+!.env.example
+
+# Internal Planning / Prompts (excluded per GDD & Architect rules)
+validation-report.md
+game-squad-prompt.md
+
+# Logs & OS
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+
+# QA / Playwright artifacts
+playwright-report/
+test-results/
+.playwright-mcp/
+qa-screenshots/
+
+# Temporary scratch
+tmp/
+raw_*.png

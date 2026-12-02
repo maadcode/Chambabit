@@ -1,0 +1,144 @@
+{
+  "project": "ChambaBit",
+  "track": "2D-Web",
+  "logicalResolution": {
+    "width": 960,
+    "height": 540,
+    "tileSize": 32
+  },
+  "scaleMode": "FIT",
+  "assets": [
+    {
+      "key": "player_trainee",
+      "type": "spritesheet",
+      "path": "assets/sprites/player_trainee.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "grid": { "cols": 4, "rows": 8 },
+      "description": "Trainee 2D pixel-art top-down avatar con fotocheck visible (4 direcciones x idle y walk)",
+      "animations": [
+        { "key": "player_idle_down", "start": 0, "end": 3, "frameRate": 5, "repeat": -1 },
+        { "key": "player_idle_up", "start": 4, "end": 7, "frameRate": 5, "repeat": -1 },
+        { "key": "player_idle_left", "start": 8, "end": 11, "frameRate": 5, "repeat": -1 },
+        { "key": "player_idle_right", "start": 12, "end": 15, "frameRate": 5, "repeat": -1 },
+        { "key": "player_walk_down", "start": 16, "end": 19, "frameRate": 9, "repeat": -1 },
+        { "key": "player_walk_up", "start": 20, "end": 23, "frameRate": 9, "repeat": -1 },
+        { "key": "player_walk_left", "start": 24, "end": 27, "frameRate": 9, "repeat": -1 },
+        { "key": "player_walk_right", "start": 28, "end": 31, "frameRate": 9, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "npc_aura",
+      "type": "spritesheet",
+      "path": "assets/sprites/npc_aura.png",
+      "frameWidth": 48,
+      "frameHeight": 48,
+      "grid": { "cols": 4, "rows": 2 },
+      "description": "Terminal Central Holográfica de AURA (idle cian pulsante + estado alerta ámbar/rojo)",
+      "animations": [
+        { "key": "aura_idle", "start": 0, "end": 3, "frameRate": 6, "repeat": -1 },
+        { "key": "aura_alert", "start": 4, "end": 7, "frameRate": 8, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "npc_mateo",
+      "type": "spritesheet",
+      "path": "assets/sprites/npc_mateo.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "grid": { "cols": 4, "rows": 1 },
+      "description": "Mateo — Tech Lead (Dev & Infra), hoodie oscuro y taza de café",
+      "animations": [
+        { "key": "mateo_idle", "start": 0, "end": 3, "frameRate": 4, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "npc_valeria",
+      "type": "spritesheet",
+      "path": "assets/sprites/npc_valeria.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "grid": { "cols": 4, "rows": 1 },
+      "description": "Valeria — Especialista QA & Ciberseguridad, lentes y chaqueta verde/esmeralda",
+      "animations": [
+        { "key": "valeria_idle", "start": 0, "end": 3, "frameRate": 4, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "npc_sofia",
+      "type": "spritesheet",
+      "path": "assets/sprites/npc_sofia.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "grid": { "cols": 4, "rows": 1 },
+      "description": "Sofía — Product & UX Lead, estilo creativo coral/violeta y libreta",
+      "animations": [
+        { "key": "sofia_idle", "start": 0, "end": 3, "frameRate": 4, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "npc_carlos",
+      "type": "spritesheet",
+      "path": "assets/sprites/npc_carlos.png",
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "grid": { "cols": 4, "rows": 1 },
+      "description": "Carlos — Project Manager & Datos, camisa azul/ámbar con tablero",
+      "animations": [
+        { "key": "carlos_idle", "start": 0, "end": 3, "frameRate": 4, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "tileset_office",
+      "type": "spritesheet",
+      "path": "assets/tilesets/tileset_office.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "grid": { "cols": 8, "rows": 4 },
+      "description": "Tileset 32x32 de oficina tech: 0-3 pisos (madera cálida, alfombra tech, piso servidor, sala juntas), 4-11 muros/ventanales/puertas/cristal, 12-23 mobiliario (escritorios con monitor, silla, racks servidor LED, pizarra Scrum, cafetera, planta), 24-31 detalles y sombras",
+      "animations": [
+        { "key": "server_rack_blink", "start": 16, "end": 17, "frameRate": 3, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "props_states",
+      "type": "spritesheet",
+      "path": "assets/sprites/props_states.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "grid": { "cols": 4, "rows": 3 },
+      "description": "Props dinámicos y feedback visual: 0-1 marcador !, 2-3 check verde, 4-5 taza café frío (Emergencia Austera), 6-7 caja pizza (Overtime Pizza), 8-9 burbuja Zzz, 10-11 chispas/humo servidor",
+      "animations": [
+        { "key": "marker_alert", "start": 0, "end": 1, "frameRate": 4, "repeat": -1 },
+        { "key": "marker_done", "start": 2, "end": 3, "frameRate": 3, "repeat": -1 },
+        { "key": "prop_cold_coffee", "start": 4, "end": 5, "frameRate": 2, "repeat": -1 },
+        { "key": "prop_pizza_box", "start": 6, "end": 7, "frameRate": 2, "repeat": -1 },
+        { "key": "bubble_zzz", "start": 8, "end": 9, "frameRate": 2, "repeat": -1 },
+        { "key": "fx_server_spark", "start": 10, "end": 11, "frameRate": 8, "repeat": -1 }
+      ]
+    },
+    {
+      "key": "branding_favicon",
+      "type": "image",
+      "path": "favicon.png",
+      "description": "Favicon pixel-art 64x64 de ChambaBit (monitor + chispa bit)"
+    },
+    {
+      "key": "branding_og",
+      "type": "image",
+      "path": "og-cover.png",
+      "description": "Imagen OpenGraph 1200x630 pixel-art para compartir ChambaBit"
+    }
+  ],
+  "sfx": [
+    { "key": "sfx_step", "provider": "zzfx", "description": "Pasos suaves opcionales (bajo volumen)" },
+    { "key": "sfx_interact", "provider": "zzfx", "description": "Abrir diálogo o estación de incidente" },
+    { "key": "sfx_aura_ping", "provider": "zzfx", "description": "Ping futurista/persuasivo al consultar o resaltar AURA" },
+    { "key": "sfx_decision_good", "provider": "zzfx", "description": "Acorde positivo al resolver limpiamente" },
+    { "key": "sfx_decision_trap", "provider": "zzfx", "description": "Glitch cómico / alerta cuando se activa trampa de IA o penalización" },
+    { "key": "sfx_block_advance", "provider": "zzfx", "description": "Fanfarria corta al avanzar de bloque horario" },
+    { "key": "sfx_overtime", "provider": "zzfx", "description": "Alerta humorística de Overtime Pizza (> 18:00)" },
+    { "key": "sfx_austerity", "provider": "zzfx", "description": "Sonido de recorte / Emergencia Austera (Presupuesto <= $0)" },
+    { "key": "sfx_report_ready", "provider": "zzfx", "description": "Fanfarria final al abrir el Reporte Vocacional" }
+  ]
+}
