@@ -28,7 +28,7 @@ export function PhaserGame() {
     <div
       ref={containerRef}
       data-testid="phaser-canvas-container"
-      className="h-full w-full overflow-hidden bg-slate-950"
+      className="h-full w-full touch-none overflow-hidden bg-slate-950"
     />
   );
 }

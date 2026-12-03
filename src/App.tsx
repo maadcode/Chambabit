@@ -1,15 +1,29 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { PhaserGame } from './game/PhaserGame';
+import { useGameStore } from './store/useGameStore';
 import { ActiveTicketsPanel } from './ui/ActiveTicketsPanel';
 import { BlockTransitionBanner } from './ui/BlockTransitionBanner';
-import { HelpControlsModal } from './ui/HelpControlsModal';
 import { HudTopBar } from './ui/HudTopBar';
-import { IncidentModal } from './ui/IncidentModal';
 import { OnboardingModal } from './ui/OnboardingModal';
-import { VocationalReportModal } from './ui/VocationalReportModal';
 import { initAnalytics } from './utils/analytics';
 
+const IncidentModal = lazy(() =>
+  import('./ui/IncidentModal').then((m) => ({ default: m.IncidentModal })),
+);
+const HelpControlsModal = lazy(() =>
+  import('./ui/HelpControlsModal').then((m) => ({ default: m.HelpControlsModal })),
+);
+const VocationalReportModal = lazy(() =>
+  import('./ui/VocationalReportModal').then((m) => ({
+    default: m.VocationalReportModal,
+  })),
+);
+
 export function App() {
+  const phase = useGameStore((s) => s.phase);
+  const activeIncidentId = useGameStore((s) => s.activeIncidentId);
+  const isHelpOpen = useGameStore((s) => s.isHelpOpen);
+
   useEffect(() => {
     initAnalytics();
   }, []);
@@ -23,9 +37,11 @@ export function App() {
       </div>
       <ActiveTicketsPanel />
       <OnboardingModal />
-      <IncidentModal />
-      <HelpControlsModal />
-      <VocationalReportModal />
+      <Suspense fallback={null}>
+        {phase === 'PLAYING' && activeIncidentId ? <IncidentModal /> : null}
+        {isHelpOpen ? <HelpControlsModal /> : null}
+        {phase === 'REPORT' ? <VocationalReportModal /> : null}
+      </Suspense>
     </main>
   );
 }
