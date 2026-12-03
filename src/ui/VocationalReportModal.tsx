@@ -42,6 +42,7 @@ export function VocationalReportModal() {
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState('');
   const [feedbackEmail, setFeedbackEmail] = useState('');
+  const [feedbackUniversity, setFeedbackUniversity] = useState('');
   const [feedbackSent, setFeedbackSent] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
 
   const summary = useMemo(
@@ -131,8 +132,9 @@ export function VocationalReportModal() {
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             playerName,
-            email: feedbackEmail || 'anonimo@chambabit.local',
-            message: feedbackMessage,
+            email: feedbackEmail.trim() || 'anonimo@chambabit.local',
+            university: feedbackUniversity.trim() || 'No especificada',
+            message: feedbackMessage.trim(),
             topSpecialties: `${top1.id},${top2.id}`,
           }),
         });
@@ -147,6 +149,7 @@ export function VocationalReportModal() {
 
     setFeedbackSent('sent');
     setFeedbackMessage('');
+    setFeedbackUniversity('');
   };
 
   // Unique authors credited
@@ -472,7 +475,7 @@ export function VocationalReportModal() {
               >
                 {feedbackSent === 'sent' ? (
                   <p className="rounded-xl border border-emerald-500/40 bg-emerald-500/15 p-3 text-xs font-semibold text-emerald-200">
-                    ¡Gracias por tu comentario! Nos ayuda a mejorar ChambaBit para más facultades y estudiantes.
+                    ¡Gracias por tu comentario! Nos ayuda a seguir mejorando ChambaBit.
                   </p>
                 ) : (
                   <>
@@ -481,20 +484,27 @@ export function VocationalReportModal() {
                         No se pudo enviar tu mensaje al servidor externo. Intenta nuevamente en unos momentos.
                       </p>
                     )}
+                    <textarea
+                      required
+                      rows={2}
+                      value={feedbackMessage}
+                      onChange={(e) => setFeedbackMessage(e.target.value)}
+                      placeholder="Cuéntanos qué te pareció ChambaBit, qué mejorarías o cualquier comentario o propuesta..."
+                      className="w-full resize-none rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                    />
                     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                       <input
                         type="email"
                         value={feedbackEmail}
                         onChange={(e) => setFeedbackEmail(e.target.value)}
-                        placeholder="Tu correo o universidad (opcional)"
+                        placeholder="Tu correo (opcional)"
                         className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
                       />
                       <input
                         type="text"
-                        required
-                        value={feedbackMessage}
-                        onChange={(e) => setFeedbackMessage(e.target.value)}
-                        placeholder="¿Qué te pareció? ¿Quieres llevarlo a tu taller?"
+                        value={feedbackUniversity}
+                        onChange={(e) => setFeedbackUniversity(e.target.value)}
+                        placeholder="Tu universidad o institución (opcional)"
                         className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
                       />
                     </div>
