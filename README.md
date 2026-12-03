@@ -76,7 +76,7 @@ Si quieres aportar código o escenarios en JSON directamente por Pull Request, r
 
 ---
 
-## Stack Técnico (Arquitectura $0)
+## Stack Técnico
 
 - **Motor 2D:** Phaser 3 (`Phaser.Scale.FIT`, vista top-down pixel-art, zero-GC en `update`)
 - **UI & Estado:** React 19, TypeScript, Tailwind CSS v4, Zustand, Lucide Icons
