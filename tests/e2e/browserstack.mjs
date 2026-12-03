@@ -254,11 +254,10 @@ async function runTarget(target, buildName) {
       page.getByTestId('download-rpg-png-btn').click(),
     ]);
     assert.ok(download.suggestedFilename().endsWith('.png'), `Unexpected download filename: ${download.suggestedFilename()}`);
-    const downloadPath = await download.path();
-    if (downloadPath) {
-      const bytes = fs.statSync(downloadPath).size;
-      assert.ok(bytes > 1000, `PNG too small: ${bytes} bytes`);
-    }
+    const localPngPath = path.join(SCREENSHOT_DIR, `${target.id}-rpg-card.png`);
+    await download.saveAs(localPngPath);
+    const bytes = fs.statSync(localPngPath).size;
+    assert.ok(bytes > 1000, `PNG too small: ${bytes} bytes`);
     result.pngOk = true;
 
     // 8. Zero console/page/HTTP errors
